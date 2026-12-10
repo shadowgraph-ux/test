@@ -43,7 +43,7 @@ async def panel(call,db,state,settings,bot):
     await call.answer(); m=call.message; await log_action(db,actor,'v4_'+action[:40])
     if action=='channels':
         cid=await channel_id(db,settings)
-        return await m.answer(f'📡 Канал модерации: {cid or "отключён"}\nТолько закрытый канал без группы обсуждений. Копии только после согласия.',reply_markup=k([b('🔄 Изменить','setchannel'),b('🚫 Отключить','offchannel')],[b('📨 Тест','testchannel')]))
+        return await m.answer(f'📡 Канал модерации: {cid or "отключён"}\nПубличный или закрытый канал без привязанной группы обсуждений. Бот должен быть администратором с правом публикации. Копии только после согласия.',reply_markup=k([b('🔄 Изменить','setchannel'),b('🚫 Отключить','offchannel')],[b('📨 Тест','testchannel')]))
     if action=='offchannel': await put(db,'moderation_channel_id',0); return await m.answer('Копирование отключено.',reply_markup=k())
     if action=='testchannel':
         cid=await channel_id(db,settings)
@@ -84,7 +84,7 @@ async def panel(call,db,state,settings,bot):
         return await m.answer('🔑 Роли\nowner: все права\nmoderator: пользователи, жалобы, блокировки\nanalyst: агрегированная аналитика и статус\nsupport: жалобы (чтение)\n'+html.escape('\n'.join(f'{x.user_id}: {x.role}' for x in rows)),reply_markup=k([b('➕ Назначить роль','setrole'),b('➖ Удалить роль','delrole')]))
     if action in ('setchannel','setrole','delrole') or (action=='edit' and arg in ('ru','en','uk')):
         await state.clear(); await state.set_state(Admin4Input.value); await state.set_data({'a4_action':action,'arg':arg})
-        return await m.answer({'setchannel':'Введите ID закрытого канала -100…','setrole':'Введите ID и роль: 12345 analyst / moderator / support','delrole':'Введите ID','edit':'Введите текст (до 240 символов), или - для сброса.'}[action],reply_markup=k())
+        return await m.answer({'setchannel':'Введите ID канала -100… (публичного или закрытого).','setrole':'Введите ID и роль: 12345 analyst / moderator / support','delrole':'Введите ID','edit':'Введите текст (до 240 символов), или - для сброса.'}[action],reply_markup=k())
 
 @router.message(Admin4Input.value,F.text,~F.text.startswith('/'))
 async def input_value(message,db,state,settings,bot):
@@ -94,7 +94,7 @@ async def input_value(message,db,state,settings,bot):
         try:
             cid=int(value)
             if cid>=0 or cid<-(2**63) or not await channel_safe(bot,cid): raise ValueError()
-        except Exception: return await message.answer('Канал недоступен, публичный или бот не может публиковать. Введите другой ID.')
+        except Exception: return await message.answer('Канал недоступен, привязана группа обсуждений или у бота нет права публикации. Проверьте ID и права.')
         await put(db,'moderation_channel_id',cid)
     elif action=='edit' and data.get('arg') in ('ru','en','uk'):
         if len(value)>240: return await message.answer('Максимум 240 символов.')
