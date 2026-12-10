@@ -31,8 +31,8 @@ async def copy_to_moderation_channel(bot: Bot, message: Message, channel_id: int
         return False
     try:
         chat = await bot.get_chat(channel_id)
-        if chat.type != 'channel' or chat.username or getattr(chat, 'active_usernames', None) or getattr(chat, 'linked_chat_id', None):
-            logger.warning('Moderation copy skipped: destination must be a private channel without a linked discussion group')
+        if chat.type != 'channel' or getattr(chat, 'linked_chat_id', None):
+            logger.warning('Moderation copy skipped: destination must be a channel without a linked discussion group')
             return False
         await bot.copy_message(chat_id=channel_id, from_chat_id=message.chat.id,
                                message_id=message.message_id, protect_content=True)
