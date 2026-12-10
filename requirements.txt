@@ -1,0 +1,10 @@
+aiogram>=3.13,<4
+SQLAlchemy>=2.0
+aiosqlite>=0.20
+asyncpg>=0.29
+python-dotenv>=1.0
+redis>=5.0
+
+qrcode[pil]>=7.4
+
+psutil>=5.9
