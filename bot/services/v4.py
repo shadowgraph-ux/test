@@ -16,7 +16,7 @@ async def channel_id(db, settings):
 
 async def channel_safe(bot, cid):
     chat = await bot.get_chat(cid)
-    if chat.type != 'channel' or chat.username or getattr(chat,'active_usernames',None) or getattr(chat,'linked_chat_id',None):
+    if chat.type != 'channel' or getattr(chat,'linked_chat_id',None):
         return False
     member = await bot.get_chat_member(cid, (await bot.get_me()).id)
     return member.status == 'creator' or (member.status == 'administrator' and bool(getattr(member,'can_post_messages',False)))
